@@ -64,7 +64,7 @@ selectVersion.onchange = function() {
       styleLink.id = chatCssId;
       styleLink.rel = 'stylesheet';
       styleLink.href = 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css';
-      document.head.appendChild(styleLink);
+      document.head.prepend(styleLink);
     }
 
     if (!document.getElementById('n8n-chat-theme-overrides')) {
