@@ -93,7 +93,8 @@ Most of what MuJoCo 4.0 and 4.1 added is reachable from the components or from M
 | Friction and solver mixing | `physics.FrictionMixing`, `physics.SolverMixing`. |
 | Discrete integrator | `physics.Integrator = MIntegrator.Discrete`. |
 | Tendon spools, wrapping chains, pull-only cables | Authored in an MJCF tendon and loaded with an [`MRobot`](robots.md). |
-| Heightfields, flex cloth, muscles | Authored in MJCF and loaded with an `MRobot`. |
+| Muscles | Authored in MJCF and loaded with an `MRobot`. |
+| Heightfields, [soft bodies](#soft-bodies) | Authored in MJCF and loaded with an `MRobot`, which simulates them but does not draw them. |
 | Spec editing | `mj_parseXMLString`, the `mjs_` functions and `mj_compile`, as in C. |
 
 ```csharp
@@ -101,6 +102,38 @@ Most of what MuJoCo 4.0 and 4.1 added is reachable from the components or from M
 var winch = new MRobot { ModelXml = WinchXml };
 ...
 winch.SetControl("drum", 2f);   // the load rises 0.04 m, the drum radius, per radian turned
+```
+
+## Soft Bodies
+
+MuJoCo simulates deformable bodies with **flexes**: cables (`dim="1"`), cloth and shells (`dim="2"`) and volumetric soft bodies (`dim="3"`), made of vertices joined by elastic elements that collide with the rest of the scene. The extension has no component for them, but a flex authored in MJCF, usually with [`<flexcomp>`](https://mujoco.readthedocs.io/en/stable/XMLreference.html#body-flexcomp), comes in with an [`MRobot`](robots.md) and simulates together with everything else. A cloth that drapes over a ball:
+
+```xml
+<mujoco>
+  <worldbody>
+    <geom type="sphere" size=".3" pos="0 0 .3"/>
+    <flexcomp name="cloth" type="grid" dim="2" count="9 9 1" spacing=".08 .08 .08" pos="0 0 .7" radius=".005" mass=".25">
+      <contact selfcollide="none" condim="3" solref="0.01 1"/>
+      <edge equality="true"/>
+    </flexcomp>
+  </worldbody>
+</mujoco>
+```
+
+The `MRobot` does not draw flexes. Their vertices are in `flexvert_xpos`, in world coordinates, for a mesh of your own to follow every frame:
+
+```csharp
+unsafe
+{
+    mjModel* model = physics.NativeModel;
+    int flex = MJ.mj_name2id(model, (int)mjtObj.mjOBJ_FLEX, robot.Prefix + "cloth");
+    int first = model->flex_vertadr[flex];
+    for (int i = 0; i < model->flex_vertnum[flex]; i++)
+    {
+        double* p = physics.NativeData->flexvert_xpos + (3 * (first + i));
+        positions[i] = new Vector3((float)p[0], (float)p[1], (float)p[2]);
+    }
+}
 ```
 
 > [!IMPORTANT]

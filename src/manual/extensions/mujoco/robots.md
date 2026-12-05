@@ -20,45 +20,44 @@ this.Managers.EntityManager.Add(new Entity("panda")
     .AddComponent(robot));
 ```
 
-The model can also come from a string, which is convenient for small models written in code:
+The model can also come from a string, which is convenient for small models written in code. This is the MJCF of the arm in the video above:
 
-```csharp
-const string Arm = @"
-<mujoco model='arm'>
-  <compiler angle='degree'/>
+```xml
+<mujoco model="arm">
+  <compiler angle="degree"/>
   <default>
-    <joint damping='2' armature='0.05'/>
-    <position kp='120' dampratio='1'/>
+    <joint damping="2" armature="0.05"/>
+    <position kp="120" dampratio="1"/>
   </default>
   <worldbody>
-    <body name='base' pos='0 0 0.1'>
-      <geom type='cylinder' size='0.12 0.1'/>
-      <body name='upper' pos='0 0 0.1'>
-        <joint name='yaw' axis='0 0 1'/>
-        <geom type='cylinder' size='0.08 0.05'/>
-        <body name='arm' pos='0 0 0.05'>
-          <joint name='shoulder' axis='0 1 0' range='-100 100'/>
-          <geom type='capsule' fromto='0 0 0 0 0 0.5' size='0.05'/>
-          <body name='fore' pos='0 0 0.5'>
-            <joint name='elbow' axis='0 1 0' range='-150 150'/>
-            <geom type='capsule' fromto='0 0 0 0.45 0 0' size='0.04'/>
-            <site name='tip' pos='0.45 0 0'/>
+    <body name="base" pos="0 0 0.1">
+      <geom type="cylinder" size="0.12 0.1"/>
+      <body name="upper" pos="0 0 0.1">
+        <joint name="yaw" axis="0 0 1"/>
+        <geom type="cylinder" size="0.08 0.05"/>
+        <body name="arm" pos="0 0 0.05">
+          <joint name="shoulder" axis="0 1 0" range="-100 100"/>
+          <geom type="capsule" fromto="0 0 0 0 0 0.5" size="0.05"/>
+          <body name="fore" pos="0 0 0.5">
+            <joint name="elbow" axis="0 1 0" range="-150 150"/>
+            <geom type="capsule" fromto="0 0 0 0.45 0 0" size="0.04"/>
+            <site name="tip" pos="0.45 0 0"/>
           </body>
         </body>
       </body>
     </body>
   </worldbody>
   <actuator>
-    <position name='yaw' joint='yaw'/>
-    <position name='shoulder' joint='shoulder'/>
-    <position name='elbow' joint='elbow'/>
+    <position name="yaw" joint="yaw"/>
+    <position name="shoulder" joint="shoulder"/>
+    <position name="elbow" joint="elbow"/>
   </actuator>
-</mujoco>";
-
-var robot = new MRobot { ModelXml = Arm };
+</mujoco>
 ```
 
-This is the arm in the video above.
+```csharp
+var robot = new MRobot { ModelXml = armXml };   // the MJCF above, as a string
+```
 
 ## Properties
 
