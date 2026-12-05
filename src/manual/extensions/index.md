@@ -7,6 +7,7 @@ The core packages, `Evergine.Framework` and `Evergine.Components`, contain the s
 | Extension | Package | What it gives you |
 | --- | --- | --- |
 | [ImGui](imgui/index.md) | `Evergine.ImGui` | Dear ImGui, ImPlot, ImNodes and ImGuizmo drawn over your scene, for debug panels and in-app tools. |
+| [MuJoCo](mujoco/index.md) | `Evergine.MuJoCo` | Robotics physics with MuJoCo 4.1: articulated robots, actuators, sensors and MJCF models. |
 | [Networking](networking.md) | `Evergine.Networking` | A matchmaking server and client, with rooms, messages and synchronized properties over UDP. |
 | [HLSLEverywhere](hlsleverywhere.md) | `Evergine.HLSLEverywhere` | Translates HLSL shaders to SPIR-V, GLSL, ESSL, Metal and WGSL so one effect runs on every graphics backend. |
 | [CodeScenes](codescenes.md) | `Evergine.CodeScenes` | A source generator that turns `.wescene` and `.weprefab` files into C# at build time. |
@@ -17,6 +18,7 @@ The core packages, `Evergine.Framework` and `Evergine.Components`, contain the s
 ## In this section
 
 * [ImGui](imgui/index.md)
+* [MuJoCo](mujoco/index.md)
 * [Networking](networking.md)
 * [HLSLEverywhere](hlsleverywhere.md)
 * [CodeScenes](codescenes.md)

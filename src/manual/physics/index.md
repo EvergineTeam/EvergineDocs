@@ -11,6 +11,9 @@ Evergine is built on **[Jolt Physics](https://github.com/jrouwe/JoltPhysics)**, 
 
 Everything lives in the `Evergine.Framework.Physics` namespace and ships with `Evergine.Framework`, so there is no extra package to install.
 
+> [!TIP]
+> For robotics, articulated robots driven by actuators and sensors or models published in MJCF, the [MuJoCo extension](../extensions/mujoco/index.md) runs the scene on the MuJoCo engine instead.
+
 ## Key concepts
 
 | Concept | What it is |
