@@ -149,9 +149,11 @@ The eye poses are relative to the **parent** of the camera entity. That parent i
 | **InputTracking** | OpenXR, OpenVR | The [`XRInputTracking`](input_tracking/index.md) subsystem, which finds tracked devices by type, handedness or index. `null` on WebXR. |
 | **RenderableModels** | OpenXR (hand meshes), OpenVR (device models) | The `XRRenderableModels` subsystem, which provides 3D models of tracked devices. The [`XRDeviceRenderableModel`](input_tracking/trackxrarticulatedhand.md#render-the-hands) component uses it. |
 | **Passthrough** | OpenXR with `XR_FB_passthrough` | The `XRPassthrough` subsystem, which creates [passthrough layers](passthrough.md). |
+| **SpatialAnchorStore** | OpenXR with `XR_EXT_spatial_entity` and `XR_EXT_spatial_anchor` | The `SpatialAnchorStore` subsystem, which creates, saves and loads [spatial anchors](spatial_anchors.md). |
+| **MarkerTracker** | OpenXR with `XR_EXT_spatial_entity` and `XR_EXT_spatial_marker_tracking` | The `XRMarkerTracker` subsystem, which detects [QR codes, ArUco and AprilTag markers](spatial_anchors.md#markers). |
 | **SpatialInputManager** | None | Declared for gesture input (tap, hold, manipulation, navigation). No platform in this release provides it, so it is always `null`. |
 
-`XRPlatform` also declares `SpatialAnchorStore`, `TrackableItems`, `LightEstimation`, `FeaturePoints`, `EyeGaze`, `RequestEyeGazePermission()` and `CreateSpatialMappingObserver()`. They belong to platforms that are no longer part of Evergine, and return `null` or `false` on every current platform.
+`XRPlatform` also declares `TrackableItems`, `LightEstimation`, `FeaturePoints`, `EyeGaze`, `RequestEyeGazePermission()` and `CreateSpatialMappingObserver()`. They belong to platforms that are no longer part of Evergine, and return `null` or `false` on every current platform.
 
 ## Using XRPlatform from a component
 
@@ -200,3 +202,4 @@ public class XRSettings : Component
 * [WebXR](webxr.md)
 * [Input Devices](input_tracking/index.md)
 * [Passthrough](passthrough.md)
+* [Spatial Anchors and Markers](spatial_anchors.md)
