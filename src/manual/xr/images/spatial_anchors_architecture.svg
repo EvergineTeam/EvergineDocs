@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 470" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6b7a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="880" height="470" rx="12" fill="#ffffff"/>
+
+  <!-- Layer labels -->
+  <g font-size="12" fill="#5f6b7a" font-weight="600" letter-spacing="1">
+    <text x="24" y="40">COMPONENTS</text>
+    <text x="24" y="190">PLATFORM API</text>
+    <text x="24" y="330">OPENXR</text>
+  </g>
+
+  <!-- Components -->
+  <g>
+    <rect x="24" y="54" width="190" height="56" rx="8" fill="#e8f1fd" stroke="#3b82f6"/>
+    <text x="119" y="78" text-anchor="middle" font-weight="600" fill="#1e3a5f">XRSpatialAnchorManager</text>
+    <text x="119" y="97" text-anchor="middle" font-size="12" fill="#1e3a5f">create, save, load, erase</text>
+
+    <rect x="234" y="54" width="190" height="56" rx="8" fill="#e8f1fd" stroke="#3b82f6"/>
+    <text x="329" y="78" text-anchor="middle" font-weight="600" fill="#1e3a5f">XRSpatialAnchor</text>
+    <text x="329" y="97" text-anchor="middle" font-size="12" fill="#1e3a5f">entity follows an anchor</text>
+
+    <rect x="456" y="54" width="190" height="56" rx="8" fill="#eaf7ee" stroke="#22a05a"/>
+    <text x="551" y="78" text-anchor="middle" font-weight="600" fill="#14532d">XRMarkerManager</text>
+    <text x="551" y="97" text-anchor="middle" font-size="12" fill="#14532d">one entity per marker</text>
+
+    <rect x="666" y="54" width="190" height="56" rx="8" fill="#eaf7ee" stroke="#22a05a"/>
+    <text x="761" y="78" text-anchor="middle" font-weight="600" fill="#14532d">XRTrackedMarker</text>
+    <text x="761" y="97" text-anchor="middle" font-size="12" fill="#14532d">kind, id, Data, size</text>
+  </g>
+
+  <!-- Platform API -->
+  <g>
+    <rect x="24" y="204" width="400" height="76" rx="8" fill="#f3f4f6" stroke="#6b7280"/>
+    <text x="224" y="230" text-anchor="middle" font-weight="600" fill="#111827">XRPlatform.SpatialAnchorStore</text>
+    <text x="224" y="250" text-anchor="middle" font-size="12" fill="#374151">SpatialAnchorStore · SpatialAnchor</text>
+    <text x="224" y="268" text-anchor="middle" font-size="12" fill="#374151">null when the device or extensions are missing</text>
+
+    <rect x="456" y="204" width="400" height="76" rx="8" fill="#f3f4f6" stroke="#6b7280"/>
+    <text x="656" y="230" text-anchor="middle" font-weight="600" fill="#111827">XRPlatform.MarkerTracker</text>
+    <text x="656" y="250" text-anchor="middle" font-size="12" fill="#374151">XRMarkerTracker · XRMarker · XRMarkerTrackingOptions</text>
+    <text x="656" y="268" text-anchor="middle" font-size="12" fill="#374151">shared by every component that asks for markers</text>
+  </g>
+
+  <!-- OpenXR implementation -->
+  <g>
+    <rect x="24" y="344" width="400" height="56" rx="8" fill="#fdf2e9" stroke="#e07b24"/>
+    <text x="224" y="368" text-anchor="middle" font-weight="600" fill="#7c2d12">OpenXRSpatialAnchorStore</text>
+    <text x="224" y="387" text-anchor="middle" font-size="12" fill="#7c2d12">anchor + persistence contexts</text>
+
+    <rect x="456" y="344" width="400" height="56" rx="8" fill="#fdf2e9" stroke="#e07b24"/>
+    <text x="656" y="368" text-anchor="middle" font-weight="600" fill="#7c2d12">OpenXRMarkerTracker</text>
+    <text x="656" y="387" text-anchor="middle" font-size="12" fill="#7c2d12">QR, Micro QR, ArUco, AprilTag</text>
+
+    <text x="440" y="440" text-anchor="middle" font-size="12" fill="#5f6b7a">XR_EXT_spatial_entity · XR_EXT_spatial_anchor · XR_EXT_spatial_persistence(_operations) · XR_EXT_spatial_marker_tracking · XR_EXT_future</text>
+  </g>
+
+  <!-- Arrows -->
+  <g stroke="#5f6b7a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M 170 110 L 170 202"/>
+    <path d="M 329 110 L 329 202"/>
+    <path d="M 551 110 L 551 202"/>
+    <path d="M 646 82 L 664 82"/>
+    <path d="M 300 280 L 300 342"/>
+    <path d="M 656 280 L 656 342"/>
+  </g>
+</svg>

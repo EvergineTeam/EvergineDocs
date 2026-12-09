@@ -13,6 +13,10 @@ The API follows the anchor and marker managers of other XR frameworks:
 | `XRMarkerManager` | Detects markers and creates an entity with an `XRTrackedMarker` component on each one. |
 | `XRTrackedMarker` | Moves its entity with a marker and exposes its kind, identifier, data and size. |
 
+![Spatial anchors and markers architecture](images/spatial_anchors_architecture.svg)
+
+The components use the platform API of `XRPlatform`, which is the same on every device. The OpenXR platform implements it with the Khronos spatial entity extensions.
+
 ## Supported devices
 
 | Device | Anchors | Saved anchors | QR codes | Micro QR | ArUco | AprilTag |
