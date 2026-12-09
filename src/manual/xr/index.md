@@ -61,9 +61,12 @@ What each platform implements in this release. A cell with an extension name mea
 | Passthrough projected on meshes | `XR_FB_triangle_mesh` | Runtime-dependent | No | Runtime-dependent | No | No |
 | Real world view through the [environment blend mode](openxr/openxr_platform.md#environment-blend-modes) | Runtime-dependent | Runtime-dependent | `AlphaBlend` or `Additive` | Runtime-dependent | No | No |
 | Camera see-through on a phone (AR) | No | No | No | No | No | Yes (`immersive-ar`) |
+| [Spatial anchors](spatial_anchors.md), saved between sessions | `XR_EXT_spatial_anchor` and the persistence extensions | Runtime-dependent | `XR_EXT_spatial_anchor` and the persistence extensions | Runtime-dependent | No | No |
+| [QR codes](spatial_anchors.md#markers) | `XR_EXT_spatial_marker_tracking` | Runtime-dependent | `XR_EXT_spatial_marker_tracking` | Runtime-dependent | No | No |
+| [ArUco and AprilTag markers](spatial_anchors.md#markers) | No | Runtime-dependent | `XR_EXT_spatial_marker_tracking` | Runtime-dependent | No | No |
 
 > [!NOTE]
-> `XRPlatform` also declares spatial mapping, spatial anchors, trackable items, light estimation, feature points and eye gaze members. No platform in this release implements them, so they return `null` (or `false`) everywhere.
+> `XRPlatform` also declares spatial mapping, trackable items, light estimation, feature points and eye gaze members. No platform in this release implements them, so they return `null` (or `false`) everywhere.
 
 ## In this section
 
@@ -73,3 +76,4 @@ What each platform implements in this release. A cell with an extension name mea
 * [WebXR](webxr.md)
 * [Input Devices](input_tracking/index.md)
 * [Passthrough](passthrough.md)
+* [Spatial Anchors and Markers](spatial_anchors.md)
