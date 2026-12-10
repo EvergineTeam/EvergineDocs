@@ -45,6 +45,7 @@ Recompiling keeps the simulation going: joint positions and velocities, actuator
 | **Sensor and site** | An [`MSensor`](sensors.md) reads the simulation the way a real sensor would; an [`MSite`](sensors.md#msite) is a frame to measure at. |
 | **Constraint** | An [equality constraint](constraints.md) welds or pins two bodies, can close a loop, and can be switched on and off. |
 | **Robot** | An [`MRobot`](robots.md) brings in a whole robot from an MJCF file. |
+| **Soft body** | A [flex](soft_bodies.md) is a rope, a cloth or a soft solid, authored in MJCF and loaded with an `MRobot`. |
 
 ## In this section
 
@@ -57,6 +58,7 @@ Recompiling keeps the simulation going: joint positions and velocities, actuator
 * [Sensors and Sites](sensors.md)
 * [Constraints](constraints.md)
 * [Robots from MJCF](robots.md)
+* [Soft Bodies](soft_bodies.md)
 * [Queries and State](queries.md)
 * [Native MuJoCo API](native_api.md)
 * [Samples](samples.md)

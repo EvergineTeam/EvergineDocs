@@ -66,8 +66,8 @@ var robot = new MRobot { ModelXml = armXml };   // the MJCF above, as a string
 | **ModelPath** | *null* | The MJCF file. Meshes and textures it references are looked up next to it. |
 | **ModelXml** | *null* | The MJCF text. When set, it is used instead of `ModelPath`. |
 | **IsZUp** | true | MJCF models are Z-up by convention, and the robot is turned to stand up in Evergine's Y-up world. Clear it for a model authored Y-up. |
-| **CreateVisuals** | true | Draws the visible geoms of the model with child entities the component creates and moves. Clear it to draw the robot with your own meshes, or not at all on a server. |
-| **VisibleGroups** | 0b111 | The geom groups drawn. MuJoCo draws groups 0, 1 and 2 by default, and models usually keep their collision geoms in group 3 for that reason. |
+| **CreateVisuals** | true | Draws the visible geoms and [flexes](soft_bodies.md) of the model with child entities the component creates and moves. Clear it to draw the robot with your own meshes, or not at all on a server. |
+| **VisibleGroups** | 0b111 | The geom and flex groups drawn. MuJoCo draws groups 0, 1 and 2 by default, and models usually keep their collision geoms in group 3 for that reason. |
 | **LoadError** | *read-only* | The MuJoCo error of the last attempt to load the model, or an empty string. A broken model is left out, and the rest of the scene keeps simulating. |
 | **Prefix** | *read-only* | The prefix of every element of this robot in the compiled model. |
 
