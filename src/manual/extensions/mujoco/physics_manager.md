@@ -60,7 +60,7 @@ The simulation runs at its own fixed rate. Each frame the manager adds the frame
 
 | Event | When | Typical use |
 | --- | --- | --- |
-| **PhysicsStepStarting** | Before every step, with the step duration. | Write actuator controls, apply forces. |
+| **PhysicsStepStarting** | Before every step, with the step duration. Positions, velocities and sensors describe the state the step starts from. | Read the state, write actuator controls, apply forces. |
 | **PhysicsStepCompleted** | After every step, with the step duration. | Read sensors and contacts, record a trajectory. |
 | **SimulationUpdated** | Once per frame, after the poses were written to the transforms. | Cameras that follow a robot, on-screen readouts. |
 | **ModelCompiled** | After every compilation, once the state was carried over. | Look up model ids, set a starting pose. |
