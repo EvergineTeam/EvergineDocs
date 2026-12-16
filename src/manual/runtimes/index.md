@@ -19,7 +19,7 @@ Each runtime is a separate package, so an application only carries the readers a
 | [Images](image_runtime.md) | `Evergine.Runtimes.Image` | PNG, JPEG, BMP, WebP, GIF, KTX, KTX2 | `Texture` | All |
 | [CAD](cad_runtime.md) | `Evergine.Runtimes.CAD` | `.dwg`, `.dxf` | `Entity` | Windows |
 | [IFC](ifc_runtime.md) | `Evergine.Runtimes.IFC` | `.ifc` (IFC2x3, IFC4) | `Model` | Windows |
-| [Videos](video_runtime.md) | `Evergine.Runtimes.Video` | Formats supported by FFmpeg 7.1 | `VideoPlayer` component | Windows x64 |
+| [Videos](video_runtime.md) | `Evergine.Runtimes.Video` | The ones the platform plays; MP4 (H.264, AAC) everywhere | `VideoPlayer` component | All |
 
 On the web, the runtimes that decode images (GLB, OBJ and Images) need one extra package; see [Web projects](image_runtime.md#web-projects).
 
@@ -36,7 +36,7 @@ The runtimes that return a `Model` derive from `ModelRuntime` (namespace `Evergi
 | Images | Relative to `Content` | Any readable stream (seekable recommended) | Not applicable | SkiaSharp 3.119.2 |
 | CAD | Relative to `Content`, or absolute | Seekable stream, copied to a temporary file | No | ACadSharp 3.4.9 |
 | IFC | Relative to `Content`, or absolute | Any readable stream, copied to a temporary file | Accepted but not used | xBIM Toolkit (Windows native geometry) |
-| Videos | Relative to `Content`, or absolute | Not supported | Not applicable | FFmpeg 7.1 (bundled for Windows x64) |
+| Videos | Relative to `Content`, absolute, or http/https URL | Not supported | Not applicable | The platform's media framework; on Android, iOS and Web, the `.Android`, `.iOS` or `.Web` package |
 
 Every runtime exposes a ready-to-use singleton in its `Instance` field (`GLBRuntime.Instance`, `ImageRuntime.Instance`, and so on) that resolves the graphics context and the assets service from the application container on first use.
 

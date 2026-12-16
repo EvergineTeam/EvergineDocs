@@ -4,111 +4,127 @@
 
 ![Evergine video runtime](images/video-header.png)
 
-The **Evergine.Runtimes.Video** package plays video files on any surface of your scene: a screen in a virtual showroom, a billboard, or the background of a menu. Its `VideoPlayer` component decodes the video with [FFmpeg](https://www.ffmpeg.org/) frame by frame, uploads each frame to a GPU texture, and shows that texture through the material of its entity.
+The **Evergine.Runtimes.Video** package plays videos, with their sound, on any surface of your scene: a screen in a virtual showroom, a billboard, a panel in a mixed reality app, or the background of a menu. Its `VideoPlayer` component decodes the video through the media framework of each platform, which uses the hardware decoders of the device when it can, copies each new frame into a GPU texture, and shows that texture through the material of its entity.
+
+It is the same component on every platform, so you add it once to a scene of the application's main project, and each platform launcher adds a small package when it needs one.
 
 | | |
 | --- | --- |
-| **Package** | `Evergine.Runtimes.Video` |
+| **Packages** | `Evergine.Runtimes.Video`, plus `Evergine.Runtimes.Video.Android`, `.iOS` or `.Web` in those launchers |
 | **Namespace** | `Evergine.Runtimes.Video` |
 | **Component** | `VideoPlayer` (a `Behavior`) |
-| **Formats** | Containers and codecs supported by FFmpeg 7.1, tested with MP4 (H.264), MOV, WMV and FLV |
-| **Output** | A `Texture` in `R8G8B8A8_UNorm`, updated at the frame rate of the video |
-| **Reads from** | A file path only |
-| **Platforms** | Windows x64 |
+| **Formats** | The ones the platform plays; MP4 with H.264 video and AAC sound plays everywhere |
+| **Output** | A `Texture` in an sRGB format, updated at the frame rate of the video, plus the sound |
+| **Reads from** | A file in `Content`, an absolute file path, or an http/https URL |
+| **Platforms** | Windows, Linux, Android (including Meta Quest and Android XR), iOS and Web |
 
 ## Platform support
 
-`FFmpegBinariesHelper.RegisterFFmpegBinaries()`, which the component calls when it is attached, decides where the FFmpeg libraries come from:
+| Platform | Media framework | Package in the launcher | Graphics backends | How frames reach the GPU |
+| --- | --- | --- | --- | --- |
+| **Windows** | Media Foundation | Nothing else | DirectX 11, DirectX 12, Vulkan, OpenGL | With DirectX 11 and DirectX 12 frames stay on the GPU. With Vulkan and OpenGL they are copied through the CPU. |
+| **Linux** | GStreamer 1.0 | Nothing else | Any | Copied through the CPU. |
+| **Android**, Meta Quest, Android XR | `MediaPlayer` | `Evergine.Runtimes.Video.Android` | Vulkan | Without a copy: each frame is imported into Vulkan and converted on the GPU, with the color space the video was encoded with. |
+| **iOS** | AVFoundation | `Evergine.Runtimes.Video.iOS` | Metal | Frames stay on the GPU. |
+| **Web** | HTML `<video>` element | `Evergine.Runtimes.Video.Web` | WebGL 2, WebGPU | Copied on the GPU by the browser. |
 
-| Operating system | FFmpeg libraries |
+What each platform needs:
+
+| Platform | Requirements |
 | --- | --- |
-| **Windows** | The package ships FFmpeg 7.1 for x64 and copies it to `runtimes\win-x64\native` in the output folder. Set `FFmpegBinariesHelper.WindowsLibraryPath` before the component is attached to load them from another folder. |
-| **Linux** | The libraries installed on the system, from `/lib/x86_64-linux-gnu/`. They must be the FFmpeg 7.x versions the bindings expect. |
-| **Any other** | `NotSupportedException`. |
-
-Evergine project templates target Windows, Web, Android and iOS, so in practice the video runtime is a **Windows x64** feature.
+| **Windows** | MP4 and MOV with H.264 play out of the box. HEVC, VP9 and AV1 need their video extensions from the Microsoft Store. |
+| **Linux** | GStreamer 1.0 and its plugins: `gstreamer1.0-plugins-base`, `gstreamer1.0-plugins-good`, and `gstreamer1.0-libav` for H.264 and AAC. If something is missing, the `Error` event says what to install. |
+| **Android** | The Vulkan graphics backend, which Evergine Android templates use. To play URLs, the `INTERNET` permission; plain http URLs also need cleartext traffic allowed in the app's network security configuration. |
+| **iOS** | The Metal graphics backend. URLs must use https, unless the app allows http in its App Transport Security settings. |
+| **Web** | WebGL 2 or WebGPU. A video on another domain needs that server to allow it with CORS headers. |
 
 > [!NOTE]
-> FFmpeg is only initialized when the application runs. In the Evergine Studio viewport the component does nothing, and the entity shows its material without the video.
+> The component only plays when the application runs. In the Evergine Studio viewport it does nothing, and the entity shows its material without the video.
+
+## Add video to a project
+
+An Evergine application has a **main project**, with the scenes, components and `Content` folder, and one **launcher** project per platform that references it. The main project is a regular class library; it is not a Visual Studio *Shared Project*.
+
+```
+MyApp.sln
+├── MyApp              ← main project: scenes, components, Content    + Evergine.Runtimes.Video
+├── MyApp.Editor
+├── MyApp.Windows      ← launcher                                      (nothing else)
+├── MyApp.Android      ← launcher                                      + Evergine.Runtimes.Video.Android
+├── MyApp.iOS          ← launcher                                      + Evergine.Runtimes.Video.iOS
+└── MyApp.Web          ← launcher                                      + Evergine.Runtimes.Video.Web
+```
+
+1. Add the `Evergine.Runtimes.Video` NuGet package to the main project.
+2. Add `Evergine.Runtimes.Video.Android`, `Evergine.Runtimes.Video.iOS` or `Evergine.Runtimes.Video.Web` to those launchers. Windows and Linux launchers need nothing else. If a launcher lacks its package, the `Error` event says which one to add.
+3. Copy the video to the `Content` folder of the main project, for example to `Content/Videos`.
+
+> [!TIP]
+> Keep your videos in MP4 with H.264 video and AAC sound to play the same file on every platform.
 
 ## Add a video in Evergine Studio
 
-1. Add the `Evergine.Runtimes.Video` NuGet package to the main project of your application.
-2. Copy the video to the `Content` folder and mark it with **Set to export as raw** in the [Assets Details panel](../evergine_studio/assets/edit.md), so the file reaches the output unchanged.
-3. Create an entity with a mesh (for example a plane), a `MeshRenderer`, and a `MaterialComponent` whose material uses the standard effect.
-4. Add a **VideoPlayer** component and set **VideoPath** to the path of the video inside `Content`.
+1. Create a material for the screen with the **Standard** effect, with **Lighting** off so the video keeps its own colors, and assign any texture to its **Base color texture**. The video replaces that texture when it plays; assigning one makes Evergine Studio prepare the shader variant that samples a texture, which the web cannot compile while the application runs.
+2. Create an entity with a mesh (for example a plane), a `MeshRenderer`, and a `MaterialComponent` with that material.
+3. Add a **VideoPlayer** component, set **VideoPath** to the path of the video inside `Content`, such as `Videos/intro.mp4`, and check **Autoplay**.
 
-![VideoPlayer component in the Entity Details panel](images/new-videoplayer-component.png)
+When the first frame arrives, the component creates the video texture and puts it in the **base color texture** of a copy of the entity's material, which it assigns to the `MaterialComponent`. Because each player draws into its own copy, several screens can share one material asset and still show different videos. When the component is detached, the entity gets its original material back.
 
-When playback starts, the component opens the video, creates the video texture and puts it in the **base color texture** of the entity's material. For any other material, or to show the video somewhere else, read the `VideoTexture` property and assign it yourself.
-
-> [!IMPORTANT]
-> The component writes to the material in the `MaterialComponent`, not to a copy. If that material is shared, every entity that uses it shows the video. Give each screen its own material.
+To show the video with any other material, or somewhere else, read the `VideoTexture` property and assign it yourself. The automatic assignment needs a material with the standard effect.
 
 ## Properties
 
 | Property | Default | Description |
 | --- | --- | --- |
-| **VideoPath** | `null` | Path of the video file, combined with the `Content` folder of the application; an absolute path is used as it is. Setting it at run time closes the current video and opens the new one. |
-| **Autoplay** | `false` | Starts playback when the component is attached, without calling `Play()`. |
-| **Loop** | `false` | Rewinds to the first frame when the video ends. Without it, the last frame stays on screen. |
-| **HWDevice** | `DXVA2` | Decoder device. `NONE` decodes on the CPU; the other values select an FFmpeg hardware decoder. See [Hardware decoding](#hardware-decoding). |
+| **VideoPath** | `null` | The video to play: a path relative to `Content`, an absolute file path, or an http/https URL. On Android, `content://` URIs are accepted too. Setting it at run time closes the current video and opens the new one, which starts playing if `Autoplay` is set. |
+| **Autoplay** | `false` | Starts playback as soon as the video is loaded, without calling `Play()`. |
+| **Loop** | `false` | Starts again from the beginning when the video ends. Without it, the video stops at the end with its last frame on screen. |
+| **Volume** | `1` | Sound volume, from 0 to 1. |
+| **Muted** | `false` | Silences the sound, keeping `Volume`. |
 
-These are read only, and valid once playback has started:
+These are only available from code:
 
 | Property | Description |
 | --- | --- |
-| **VideoTexture** | The texture that receives the frames. |
-| **VideoWidth** | Width of the video in pixels. |
-| **VideoHeight** | Height of the video in pixels. |
 | **VideoState** | `Stopped`, `Playing` or `Paused`. |
+| **Position** | The playback position. Set it to jump to another point of the video. A position set before the video is loaded is applied once it is. |
+| **Duration** | The length of the video once it is loaded. Zero for a live stream. |
+| **VideoWidth**, **VideoHeight** | The size of the video in pixels, once it is loaded. |
+| **VideoTexture** | The texture with the current frame. It is created with the first frame and replaced if the video changes size, as adaptive streams do. |
 
 ## Playback control
 
 | Method | Effect | Event |
 | --- | --- | --- |
-| **Play()** | Starts or resumes playback. | `Playing` |
+| **Play()** | Starts or resumes playback. After the end of the video, it starts again from the beginning. Called before the video is loaded, playback starts when it is. | `Playing` |
 | **Pause()** | Holds the current frame. | `Paused` |
-| **Stop()** | Stops playback and rewinds to the first frame. Only acts while the video is playing. | `Stopped` |
+| **Stop()** | Stops playback and goes back to the beginning, also from a pause or after the end. | `Stopped` |
 
-The events are raised by the methods only. Playback started by `Autoplay` does not raise `Playing` and leaves `VideoState` at `Stopped` until you call one of the methods. Reaching the end of a video that does not loop leaves `VideoState` at `Playing` without raising `Stopped`.
+`VideoState` and the events follow what is on screen: `Autoplay` raises `Playing` too, and a video that ends without `Loop` raises `Stopped`.
 
-> [!TIP]
-> When code needs to follow the playback state, leave `Autoplay` off and call `Play()` yourself, so that `VideoState` and the events stay in step with what is on screen.
+The `Error` event, an `EventHandler<string>`, reports a video that cannot be opened or played: a missing file, a format the platform cannot decode, a network error, or a missing package. The message says what went wrong, and the application keeps running. After an error that leaves the video unable to play, `VideoState` is `Stopped`; setting `VideoPath` again opens a video.
 
-## Hardware decoding
+Videos must have a video track: a file with sound only reports an error.
 
-Decoding high-resolution video on the CPU is expensive. A hardware decoder moves that work to the GPU, which lets several videos play at once without slowing the application down.
+## Sound
 
-![Video decoded on the GPU through DXVA2 on Windows](images/decode-video-gpu.png)
+The sound plays through the platform's audio output, at the volume of `Volume` and `Muted`. A few platforms add their own rules:
 
-*A video decoded through DXVA2 on Windows. Video generated with OpenAI Sora.*
-
-| HWDevice | Decoder |
-| --- | --- |
-| `NONE` | CPU decoding. Works for every codec FFmpeg supports. |
-| `DXVA2` | DirectX Video Acceleration 2 on Windows. The default. |
-| `D3D11VA` | Direct3D 11 video decoding on Windows. |
-| `CUDA`, `QSV`, `VDPAU`, `VAAPI`, `DRM`, `OPENCL`, `VULKAN`, `VIDEOTOOLBOX`, `MEDIACODEC` | FFmpeg device types for other GPUs and operating systems. Whether they work depends on the FFmpeg build and the driver. |
-
-Only `DXVA2` and `D3D11VA` are mapped to the NV12 frames that Windows hardware decoders return, so on Windows use one of those two, or `NONE`.
-
-If the hardware decoder cannot be created, the component throws an exception the first time it updates; it does not fall back to the CPU. Set `HWDevice` to `NONE` on machines without a compatible GPU.
+- **Web**: browsers do not let a page play sound before the user interacts with it. A video that the browser does not let start with sound starts muted, and gets its sound on the first click, touch or key press in the page. `Muted` keeps its value meanwhile.
+- **iOS**: the default audio session of an app is silenced by the ring/silent switch. If the app has not chosen another category, the component sets it to **Playback** when it opens a video, so the sound plays with the switch set to silent, as in other video players.
 
 ## Complete example
 
-The scene below creates a 16:9 screen with its own unlit material and plays a video from the `Content` folder. A behavior on the same entity starts playback, toggles it with the space bar and stops it with `S`.
+The scene below creates a 16:9 screen and plays a video from the `Content` folder. `VideoMaterial` is a material asset like the one described in [Add a video in Evergine Studio](#add-a-video-in-evergine-studio). A behavior on the same entity toggles playback with the space bar, stops it with `S`, and jumps 10 seconds forward with the right arrow.
 
 ```csharp
 using System;
-using Evergine.Common.Graphics;
+using System.Diagnostics;
 using Evergine.Common.Input;
 using Evergine.Common.Input.Keyboard;
 using Evergine.Components.Graphics3D;
 using Evergine.Framework;
 using Evergine.Framework.Graphics;
-using Evergine.Framework.Graphics.Effects;
-using Evergine.Framework.Graphics.Materials;
 using Evergine.Framework.Services;
 using Evergine.Mathematics;
 using Evergine.Runtimes.Video;
@@ -118,28 +134,26 @@ public class VideoScene : Scene
     protected override void CreateScene()
     {
         var assetsService = Application.Current.Container.Resolve<AssetsService>();
-        var effect = assetsService.Load<Effect>(DefaultResourcesIDs.StandardEffectID);
 
-        // A material of its own, so no other entity shows the video.
-        var screenMaterial = new StandardMaterial(effect)
+        // Standard effect, lighting off, with a base color texture.
+        var material = assetsService.Load<Material>(EvergineContent.VideoMaterial);
+
+        var player = new VideoPlayer()
         {
-            // Video frames already contain their final colors.
-            LightingEnabled = false,
-            IBLEnabled = false,
-            LayerDescription = assetsService.Load<RenderLayerDescription>(DefaultResourcesIDs.OpaqueRenderLayerID),
-            BaseColorSampler = assetsService.Load<SamplerState>(DefaultResourcesIDs.LinearClampSamplerID),
+            VideoPath = "Videos/intro.mp4",
+            Autoplay = true,
+            Loop = true,
+            Volume = 0.8f,
         };
+        player.Playing += (s, e) => Trace.WriteLine($"Playing {player.VideoWidth}x{player.VideoHeight}, {player.Duration}");
+        player.Error += (s, message) => Trace.TraceError(message);
 
         Entity screen = new Entity("screen")
             .AddComponent(new Transform3D() { Position = new Vector3(0, 1, 0) })
-            .AddComponent(new MaterialComponent() { Material = screenMaterial.Material })
+            .AddComponent(new MaterialComponent() { Material = material })
             .AddComponent(new PlaneMesh() { PlaneNormal = PlaneMesh.NormalAxis.ZPositive, Width = 1.6f, Height = 0.9f })
             .AddComponent(new MeshRenderer())
-            .AddComponent(new VideoPlayer()
-            {
-                VideoPath = "Videos/intro.mp4",
-                Loop = true,
-            })
+            .AddComponent(player)
             .AddComponent(new VideoKeyboardControl());
 
         this.Managers.EntityManager.Add(screen);
@@ -153,14 +167,6 @@ public class VideoKeyboardControl : Behavior
 
     [BindService]
     private GraphicsPresenter graphicsPresenter = null;
-
-    protected override void OnActivated()
-    {
-        base.OnActivated();
-
-        // Play() instead of Autoplay keeps VideoState accurate from the start.
-        this.videoPlayer.Play();
-    }
 
     protected override void Update(TimeSpan gameTime)
     {
@@ -183,46 +189,49 @@ public class VideoKeyboardControl : Behavior
         }
         else if (keyboard.ReadKeyState(Keys.S) == ButtonState.Pressing)
         {
-            // Stop only acts on a playing video, so resume a paused one first.
-            this.videoPlayer.Play();
             this.videoPlayer.Stop();
         }
+        else if (keyboard.ReadKeyState(Keys.Right) == ButtonState.Pressing)
+        {
+            this.videoPlayer.Position += TimeSpan.FromSeconds(10);
+        }
     }
 }
 ```
 
-## Play a video downloaded from the Internet
+## Play a video from the Internet
 
-`VideoPlayer` only opens files, so download the video to a local file first and assign its absolute path to `VideoPath`:
+Assign the URL to `VideoPath`. The platform streams it, so playback starts before the whole file is downloaded:
 
 ```csharp
-using System.IO;
-using System.Net.Http;
-using System.Threading.Tasks;
-using Evergine.Framework.Threading;
-using Evergine.Runtimes.Video;
-
-public static class VideoDownloader
-{
-    private static readonly HttpClient httpClient = new HttpClient();
-
-    public static async Task PlayFromUrlAsync(VideoPlayer player, string url)
-    {
-        string localPath = Path.Combine(Path.GetTempPath(), Path.GetFileName(new System.Uri(url).LocalPath));
-
-        using (var response = await httpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
-        {
-            response.EnsureSuccessStatusCode();
-            using var file = File.Create(localPath);
-            await response.Content.CopyToAsync(file);
-        }
-
-        // The component reads VideoPath from its Update, on the Evergine main thread.
-        await EvergineForegroundTask.Run(() =>
-        {
-            player.VideoPath = localPath;
-            player.Play();
-        });
-    }
-}
+player.VideoPath = "https://example.com/videos/intro.mp4";
+player.Play();
 ```
+
+On Android the app needs the `INTERNET` permission, on iOS the URL must use https, and on the web the server must allow the page's domain with CORS headers.
+
+## Resume where the user left off
+
+`Position` can be set together with `VideoPath`: the player applies it once the new video is loaded, before it starts playing.
+
+```csharp
+player.VideoPath = "Videos/lesson3.mp4";
+player.Position = savedPosition;
+player.Play();
+```
+
+## Known limitations
+
+- **Windows**: Media Foundation converts every video to RGB with the BT.709 color matrix, including SD videos encoded with BT.601, which then show slightly different colors.
+- **Windows with Vulkan or OpenGL**, and **Linux**, copy each frame through the CPU, which costs more than on the other platforms with high-resolution videos.
+- **Android** needs the Vulkan backend, and **iOS** the Metal backend.
+
+## Upgrade from earlier versions
+
+Earlier versions of `VideoPlayer` decoded with FFmpeg, on Windows only and without sound. The component keeps its name and its properties, so scenes open as before, with these differences:
+
+- The FFmpeg libraries and the `Evergine.Runtimes.Video.Helpers` namespace (`FFmpegBinariesHelper` and the other FFmpeg helpers) are gone, along with the `runtimes\win-x64\native` folder they used.
+- `HWDevice` and the `DeviceType` enumeration are obsolete and ignored: each platform picks the hardware decoder itself.
+- `Autoplay` raises `Playing` and sets `VideoState`, and a video that ends without `Loop` raises `Stopped`. Code that called `Play()` after `Autoplay` to keep `VideoState` in step can drop that call.
+- `Stop()` also works on a paused video.
+- The video is drawn into a copy of the entity's material instead of the material itself, so a shared material no longer shows the same video on every screen.
