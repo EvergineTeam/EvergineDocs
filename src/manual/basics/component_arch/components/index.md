@@ -89,7 +89,30 @@ All of them accept `isExactType` and a `tag` to filter the entities searched. In
 
 ## Create a Component
 
-When the components included in Evergine are not enough, write your own. Add a class to the base project that derives from `Component`:
+When the components included in Evergine are not enough, write your own. You can create the class from Evergine Studio or write it by hand.
+
+### From Evergine Studio
+
+1. In the **Entity Details** panel, click the ![Add Button](../../../graphics/images/plusIcon.jpg) button to open the component dialog.
+2. Type the name of the new component in the search box. When no existing component has that name, the dialog offers a **Create "name"…** entry. Click it, or press **Enter**.
+3. In the **Create new type** dialog, set:
+
+   ![Create new type dialog](images/create_code_type_dialog.png)
+
+   | Field | Description |
+   | --- | --- |
+   | **Type** | `Component` or `Behavior`. |
+   | **Folder** | Where the file is saved. The tree starts at the base project folder. Use **New folder** to add a subfolder, **Delete empty folder** to remove one that has no content, and **Change root...** to browse another folder, for example a different shared project. |
+   | **Name** | The name of the class and of the `.cs` file. It must be a valid C# identifier, and the file must not exist yet. |
+   | **Namespace** | Proposed from the root namespace of the project and the selected folder. It follows the folder until you edit it. |
+
+4. Click **Create**. Evergine Studio writes the file in the selected folder. The new component is not added to the entity.
+
+Evergine Studio remembers the last root and folder you used in each project. The project is rebuilt when the file is created (or marked as changed if automatic reload is turned off in the Editor preferences), and the component appears in the component dialog once the build finishes.
+
+### From Code
+
+Add a class to the base project that derives from `Component`:
 
 ```csharp
 using System.Diagnostics;

@@ -6,7 +6,9 @@ A **behavior** is a component that runs code every frame. `Behavior` derives fro
 
 ## Create a Behavior
 
-Add a class to the base project that derives from `Behavior` and implement `Update()`:
+You can create the class from Evergine Studio: type a new name in the component dialog, choose **Create "name"…** and set **Type** to `Behavior`. See [Create a Component](index.md#create-a-component) for the details.
+
+To write it by hand, add a class to the base project that derives from `Behavior` and implement `Update()`:
 
 ```csharp
 using System;
